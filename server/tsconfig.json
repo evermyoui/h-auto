@@ -1,0 +1,16 @@
+{
+  // TypeScript compiler settings
+  "compilerOptions": {
+    "target": "ES2020",        // compile to modern JavaScript
+    "module": "commonjs",      // standard module format for Node.js
+    "lib": ["ES2020"],
+    "outDir": "./dist",        // compiled files go here
+    "rootDir": "./src",        // your source files are here
+    "strict": true,            // catch more errors during development
+    "esModuleInterop": true,   // allows cleaner import syntax
+    "skipLibCheck": true,
+    "resolveJsonModule": true  // allows importing .json files
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules"]
+}

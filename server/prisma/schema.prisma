@@ -1,0 +1,199 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// ENUMS
+// ─────────────────────────────────────────────
+
+enum Role {
+  ADMIN
+  FARMER
+}
+
+enum DeviceStatus {
+  ONLINE
+  OFFLINE
+  MAINTENANCE
+}
+
+enum AlertType {
+  LOW_MOISTURE
+  HIGH_MOISTURE
+  LOW_TEMPERATURE
+  HIGH_TEMPERATURE
+  LOW_HUMIDITY
+  HIGH_HUMIDITY
+  LOW_LIGHT
+  HIGH_LIGHT
+  LOW_NITROGEN
+  LOW_PHOSPHORUS
+  LOW_POTASSIUM
+}
+
+enum AlertSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+// ─────────────────────────────────────────────
+// USER
+// ─────────────────────────────────────────────
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  phone     String?
+  role      Role     @default(FARMER)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  plots Plot[]
+
+  @@map("users")
+}
+
+// ─────────────────────────────────────────────
+// CROP (reference data — optimal sensor ranges)
+// ─────────────────────────────────────────────
+
+model Crop {
+  id          String  @id @default(uuid())
+  name        String  @unique
+  description String?
+  imageUrl    String? @map("image_url")
+
+  // Optimal soil moisture (%)
+  moistureMin Float @map("moisture_min")
+  moistureMax Float @map("moisture_max")
+
+  // Optimal temperature (°C)
+  tempMin Float @map("temp_min")
+  tempMax Float @map("temp_max")
+
+  // Optimal relative humidity (%)
+  humidityMin Float @map("humidity_min")
+  humidityMax Float @map("humidity_max")
+
+  // Optimal light intensity (lux)
+  lightMin Float @map("light_min")
+  lightMax Float @map("light_max")
+
+  // Optimal NPK (mg/kg)
+  nitrogenOptimal   Float @map("nitrogen_optimal")
+  phosphorusOptimal Float @map("phosphorus_optimal")
+  potassiumOptimal  Float @map("potassium_optimal")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  plots Plot[]
+
+  @@map("crops")
+}
+
+// ─────────────────────────────────────────────
+// PLOT (a physical garden bed)
+// ─────────────────────────────────────────────
+
+model Plot {
+  id       String  @id @default(uuid())
+  name     String
+  location String?
+  areaSqm  Float?  @map("area_sqm")
+
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  cropId String? @map("crop_id")
+  crop   Crop?   @relation(fields: [cropId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  device         Device?
+  monitoringLogs MonitoringLog[]
+  alerts         Alert[]
+
+  @@map("plots")
+}
+
+// ─────────────────────────────────────────────
+// DEVICE (ESP32 unit assigned to a plot)
+// ─────────────────────────────────────────────
+
+model Device {
+  id       String       @id @default(uuid())
+  deviceId String       @unique @map("device_id")
+  name     String
+  status   DeviceStatus @default(OFFLINE)
+  lastSeen DateTime?    @map("last_seen")
+
+  plotId String @unique @map("plot_id")
+  plot   Plot   @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  monitoringLogs MonitoringLog[]
+
+  @@map("devices")
+}
+
+// ─────────────────────────────────────────────
+// MONITORING LOG (one row per sensor reading burst)
+// ─────────────────────────────────────────────
+
+model MonitoringLog {
+  id String @id @default(uuid())
+
+  plotId String @map("plot_id")
+  plot   Plot   @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  deviceId String @map("device_id")
+  device   Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  soilMoisture   Float @map("soil_moisture")    // %
+  temperature    Float                          // °C
+  humidity       Float                          // %
+  lightIntensity Float @map("light_intensity")  // lux
+  nitrogen       Float                          // mg/kg
+  phosphorus     Float                          // mg/kg
+  potassium      Float                          // mg/kg
+
+  recordedAt DateTime @default(now()) @map("recorded_at")
+
+  @@index([plotId, recordedAt])
+  @@index([deviceId, recordedAt])
+  @@map("monitoring_logs")
+}
+
+// ─────────────────────────────────────────────
+// ALERT
+// ─────────────────────────────────────────────
+
+model Alert {
+  id       String        @id @default(uuid())
+  type     AlertType
+  severity AlertSeverity
+  message  String
+
+  isRead    Boolean @default(false) @map("is_read")
+  isSmsSent Boolean @default(false) @map("is_sms_sent")
+
+  plotId String @map("plot_id")
+  plot   Plot   @relation(fields: [plotId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([plotId, createdAt])
+  @@map("alerts")
+}
