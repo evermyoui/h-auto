@@ -43,7 +43,7 @@ export function SensorChart({ data, dataKey, label, unit, color, min, max }: Sen
         <YAxis tick={{ fontSize: 11 }} unit={unit} />
         <Tooltip
           labelFormatter={(v) => new Date(v as string).toLocaleString()}
-          formatter={(v: number) => [`${v.toFixed(1)} ${unit}`, label]}
+          formatter={(v) => [`${(v as number).toFixed(1)} ${unit}`, label]}
         />
         {min !== undefined && (
           <ReferenceLine y={min} stroke="#f59e0b" strokeDasharray="4 4"

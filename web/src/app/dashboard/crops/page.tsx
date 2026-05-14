@@ -16,7 +16,7 @@ export default function CropsPage() {
   }, []);
 
   return (
-    <div className="p-8 max-w-5xl space-y-6">
+    <div className="p-4 sm:p-6 md:p-8 max-w-5xl w-full space-y-6">
       <div>
         <h1 className="text-2xl font-bold flex items-center gap-2">
           <FlaskConical className="h-6 w-6" /> Crops

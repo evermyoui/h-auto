@@ -19,7 +19,7 @@ export default function AlertsPage() {
   if (!plotId && plots.length > 0 && !plotsLoading) setPlotId(plots[0].id);
 
   return (
-    <div className="p-8 max-w-3xl space-y-6">
+    <div className="p-4 sm:p-6 md:p-8 max-w-3xl w-full space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -36,8 +36,8 @@ export default function AlertsPage() {
             <Button variant="outline" size="sm" onClick={markAllRead}>Mark all read</Button>
           )}
           <Select value={selectedId ?? ''} onValueChange={setPlotId}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Select plot" />
+            <SelectTrigger className="w-40 sm:w-48">
+              <SelectValue placeholder="Select plot">{plots.find(p => p.id === selectedId)?.name ?? 'Select plot'}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {plots.map((p) => (

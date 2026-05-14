@@ -31,7 +31,7 @@ export default function PlotsPage() {
   if (loading) return <div className="p-8 text-muted-foreground">Loading…</div>;
 
   return (
-    <div className="p-8 max-w-4xl space-y-6">
+    <div className="p-4 sm:p-6 md:p-8 max-w-4xl w-full space-y-6">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold">Plots</h1>
@@ -101,7 +101,7 @@ function CreatePlotForm({ crops, onCreated, onCancel }: {
         <CardTitle className="text-base">New plot</CardTitle>
       </CardHeader>
       <CardContent>
-        <form onSubmit={submit} className="grid grid-cols-2 gap-4">
+        <form onSubmit={submit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label>Name *</Label>
             <Input placeholder="Bed A" value={form.name} onChange={set('name')} required />
@@ -116,7 +116,7 @@ function CreatePlotForm({ crops, onCreated, onCancel }: {
           </div>
           <div className="space-y-1.5">
             <Label>Crop</Label>
-            <Select value={form.cropId} onValueChange={(v) => setForm((f) => ({ ...f, cropId: v }))}>
+            <Select value={form.cropId} onValueChange={(v) => setForm((f) => ({ ...f, cropId: v ?? '' }))}>
               <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="">None</SelectItem>
@@ -191,7 +191,7 @@ function PlotCard({ plot, crops, onChanged }: { plot: Plot; crops: Crop[]; onCha
         <div className="flex items-start justify-between gap-3">
           <div className="flex-1 min-w-0">
             {editing ? (
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <Label className="text-xs">Name</Label>
                   <Input value={editForm.name} onChange={(e) => setEditForm((f) => ({ ...f, name: e.target.value }))} />
@@ -206,7 +206,7 @@ function PlotCard({ plot, crops, onChanged }: { plot: Plot; crops: Crop[]; onCha
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs">Crop</Label>
-                  <Select value={editForm.cropId} onValueChange={(v) => setEditForm((f) => ({ ...f, cropId: v }))}>
+                  <Select value={editForm.cropId} onValueChange={(v) => setEditForm((f) => ({ ...f, cropId: v ?? '' }))}>
                     <SelectTrigger><SelectValue placeholder="None" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="">None</SelectItem>
@@ -252,12 +252,12 @@ function PlotCard({ plot, crops, onChanged }: { plot: Plot; crops: Crop[]; onCha
         <Separator />
 
         {/* Device section */}
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           {plot.device ? (
-            <div className="flex items-center gap-3 text-sm">
-              <Cpu className="h-4 w-4 text-muted-foreground" />
+            <div className="flex flex-wrap items-center gap-2 text-sm min-w-0">
+              <Cpu className="h-4 w-4 text-muted-foreground shrink-0" />
               <span className="font-medium">{plot.device.name}</span>
-              <span className="text-muted-foreground font-mono text-xs">{plot.device.deviceId}</span>
+              <span className="text-muted-foreground font-mono text-xs truncate max-w-[180px]">{plot.device.deviceId}</span>
               <Badge
                 variant="outline"
                 className={plot.device.status === 'ONLINE'
@@ -289,7 +289,7 @@ function PlotCard({ plot, crops, onChanged }: { plot: Plot; crops: Crop[]; onCha
         </div>
 
         {showDeviceForm && (
-          <form onSubmit={registerDevice} className="flex gap-3 items-end pt-1">
+          <form onSubmit={registerDevice} className="flex flex-col sm:flex-row gap-3 sm:items-end pt-1">
             <div className="flex-1 space-y-1">
               <Label className="text-xs">Device ID (MAC / custom)</Label>
               <Input

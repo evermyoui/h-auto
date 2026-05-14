@@ -47,7 +47,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="p-8 space-y-6 max-w-6xl">
+    <div className="p-4 sm:p-6 md:p-8 space-y-6 max-w-6xl w-full">
       {/* Header row */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
@@ -69,8 +69,8 @@ export default function DashboardPage() {
             </Badge>
           )}
           <Select value={selectedId ?? ''} onValueChange={setPlotId}>
-            <SelectTrigger className="w-48">
-              <SelectValue placeholder="Select plot" />
+            <SelectTrigger className="w-40 sm:w-48">
+              <SelectValue placeholder="Select plot">{activePlot?.name ?? 'Select plot'}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {plots.map((p) => (
@@ -83,14 +83,14 @@ export default function DashboardPage() {
 
       {/* Plot info */}
       {activePlot && (
-        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
           {crop && <span>Crop: <span className="font-medium text-foreground">{crop.name}</span></span>}
-          {activePlot.location && <span>· {activePlot.location}</span>}
-          {activePlot.areaSqm && <span>· {activePlot.areaSqm} m²</span>}
+          {activePlot.location && <span>{activePlot.location}</span>}
+          {activePlot.areaSqm && <span>{activePlot.areaSqm} m²</span>}
           {reading && (
-            <span className="ml-auto flex items-center gap-1">
-              <RefreshCw className="h-3 w-3" />
-              Last reading: {new Date(reading.recordedAt).toLocaleTimeString()}
+            <span className="flex items-center gap-1 sm:ml-auto">
+              <RefreshCw className="h-3 w-3 shrink-0" />
+              {new Date(reading.recordedAt).toLocaleTimeString()}
             </span>
           )}
         </div>
@@ -100,7 +100,7 @@ export default function DashboardPage() {
       {readingLoading ? (
         <p className="text-muted-foreground">Loading readings…</p>
       ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <SensorCard
             label="Soil Moisture" value={reading?.soilMoisture ?? null} unit="%"
             icon={Droplets} color="blue"
